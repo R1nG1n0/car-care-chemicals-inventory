@@ -8,7 +8,7 @@ import { Link } from 'react-router';
 import { type CatColor, type Category, errorText, inventory, type Location, type Purpose } from '../../api';
 import { invalidateRefs, keys } from '../../app/queries';
 import { ShopSwatches } from '../../components/ShopSwatches';
-import { busyProps, HeadRow, Ico, LoadError, SkelList } from '../../components/ui';
+import { busyProps, Ico, LoadError, SkelList } from '../../components/ui';
 import { checkedLabel } from '../../lib/inventory';
 import { moveItem } from '../../lib/refsOrder';
 import { refNameError } from '../../lib/refsValidate';
@@ -290,7 +290,7 @@ export function RefsScreen({ kind }: { kind: RefKind }) {
   return (
     <div className="app-stack">
       <BackLink to="/more" label="Ещё" />
-      <HeadRow>
+      <div className="app-between shop-ref-head">
         <h1 className="g-title">{t.title}</h1>
         <button
           type="button"
@@ -303,7 +303,7 @@ export function RefsScreen({ kind }: { kind: RefKind }) {
         >
           <Ico icon={IconPlus} /> {t.add}
         </button>
-      </HeadRow>
+      </div>
       <p className="shop-hint">{t.hint}</p>
 
       {edit?.id === 'new' && (

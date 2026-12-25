@@ -1,5 +1,17 @@
 // Общие хуки: присутствие с анимацией ухода, медиазапрос, пороги жестов.
-import { useEffect, useLayoutEffect, useState, useSyncExternalStore, type RefObject } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type FocusEvent, type RefObject } from 'react';
+
+/** При переходе клавиатурой браузер может оставить поле под закреплённой панелью. */
+export function useStickyFooter() {
+  const footer = useRef<HTMLDivElement>(null);
+  const onFocus = ({ target }: FocusEvent<HTMLFormElement>) => {
+    const panel = footer.current;
+    if (!panel || panel.contains(target) || !target.matches(':focus-visible')) return;
+    const overlap = target.getBoundingClientRect().bottom - panel.getBoundingClientRect().top;
+    if (overlap > 0) window.scrollBy(0, overlap + 8);
+  };
+  return { footer, onFocus };
+}
 
 /**
  * Держит элемент смонтированным ещё `leaveMs` после show=false, чтобы успела

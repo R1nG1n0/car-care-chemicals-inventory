@@ -9,6 +9,7 @@ import { invalidateRefs, invalidateStock, keys } from '../../app/queries';
 import { useToast } from '../../app/toast';
 import { ShopNewProduct } from '../../components/ShopNewProduct';
 import { ShopRefSelect } from '../../components/ShopRefSelect';
+import { useStickyFooter } from '../../components/hooks';
 import { useProducts, useStockRefs } from '../../components/refs';
 import { busyProps, HeadRow, Ico } from '../../components/ui';
 import { formatMoney } from '../../lib/format';
@@ -34,7 +35,7 @@ export function PurchaseNew() {
   // Назад, если пришли из приложения, иначе — в «Купить». «Отмена» — так же.
   const goBack = useGoBack('/shopping');
   const form = useRef<HTMLFormElement>(null);
-  const footer = useRef<HTMLDivElement>(null);
+  const { footer, onFocus } = useStickyFooter();
   const [params] = useSearchParams();
   const preset = Number(params.get('product')) || null;
   const seq = useRef(1);
@@ -105,13 +106,7 @@ export function PurchaseNew() {
       <form
         ref={form}
         className="app-stack"
-        onFocus={({ target }) => {
-          // Браузер считает строку видимой, даже когда её закрывает панель итогов.
-          const panel = footer.current;
-          if (!panel || panel.contains(target) || !target.matches(':focus-visible')) return;
-          const overlap = target.getBoundingClientRect().bottom - panel.getBoundingClientRect().top;
-          if (overlap > 0) window.scrollBy(0, overlap + 8);
-        }}
+        onFocus={onFocus}
         noValidate
         onSubmit={(e) => {
           e.preventDefault();

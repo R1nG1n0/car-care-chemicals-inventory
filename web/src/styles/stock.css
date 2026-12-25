@@ -84,11 +84,13 @@ span.g-meter, span.g-meter__fill { display: block; }
 
 /* ---------- Форма позиции ---------- */
 .stock-form { display: grid; gap: var(--sp-4); }
-.stock-form .g-form__foot { position: sticky; bottom: calc(var(--tap) + var(--sp-10) + env(safe-area-inset-bottom) - var(--sp-4)); background: var(--bg); padding-bottom: var(--sp-2); }
+.stock-form .g-form__foot {
+  position: sticky; bottom: 0; background: var(--bg);
+  padding-bottom: calc(var(--sp-3) + env(safe-area-inset-bottom));
+}
 .stock-suggest { position: relative; }
 @media (min-width: 1024px) {
   .stock-form { max-width: 560px; }
-  .stock-form .g-form__foot { bottom: 0; }
 }
 
 /* Подписи разделов на экране позиции — заголовки h2 без полей браузера */

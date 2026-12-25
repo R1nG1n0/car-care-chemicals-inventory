@@ -41,7 +41,7 @@
 .wx-meta__place { display: inline-flex; align-items: center; gap: 6px; font-weight: var(--fw-bold); }
 .wx-meta__upd { font-size: var(--fs-12); color: var(--text-muted); }
 .wx-credit { font-size: var(--fs-12); color: var(--text-muted); }
-.wx-credit a { color: inherit; display: inline-block; padding-block: 12px; }
+.wx-credit a { color: inherit; display: inline-flex; align-items: center; min-height: var(--tap); }
 
 .wx-days { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-3); }
 @media (min-width: 1024px) { .wx-days { grid-template-columns: 1fr 1fr; } }

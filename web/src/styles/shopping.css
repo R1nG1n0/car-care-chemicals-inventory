@@ -3,6 +3,11 @@
 
 /* ---------- Общие ---------- */
 .shop-between { display: flex; justify-content: space-between; align-items: center; gap: var(--sp-3); min-width: 0; }
+.shop-ref-head { flex-wrap: wrap; }
+.shop-ref-head .g-title { flex: 1 0 auto; }
+@media (max-width: 359px) {
+  .shop-ref-head .g-btn { flex: 1 0 auto; }
+}
 .shop-hint { margin: calc(-1 * var(--sp-2)) 0 0 !important; color: var(--text-muted); font-size: var(--fs-13); }
 .shop-block { display: block; }
 .shop-sum { font: var(--fw-heavy) var(--fs-20) var(--font-display); font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -73,6 +78,8 @@
 /* ---------- Шаблоны ---------- */
 .shop-tpl-row { flex-wrap: wrap; }
 .shop-tpl-row > .g-row__main { flex-basis: 100%; }
+.shop-tpl-row .shop-between > div { min-width: 0; overflow-wrap: anywhere; }
+.shop-tpl-row .g-btn--icon { flex: 0 0 var(--tap); }
 /* Количество строки — общий .g-qty в компактном виде, во всю ширину строки */
 .shop-tpl-row > .g-qty { flex-basis: 100%; }
 .shop-tpl-qty { display: flex; align-items: flex-start; gap: var(--sp-2); }

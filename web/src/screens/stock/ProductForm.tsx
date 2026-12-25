@@ -13,6 +13,7 @@ import { BackLink } from '../../components/BackLink';
 import { DilutionsEditor } from '../../components/DilutionsEditor';
 import { AreaField, BrandField, CategoryPick, PurposePick } from '../../components/ProductFields';
 import { Scanner } from '../../components/Scanner';
+import { useStickyFooter } from '../../components/hooks';
 import { useStockRefs } from '../../components/refs';
 import { busyProps, Field, Ico, LoadError } from '../../components/ui';
 import { parseManual } from '../../lib/barcode';
@@ -101,6 +102,7 @@ function FormBody({ detail }: { detail: ProductDetail | undefined }) {
     onError: (err) => setErrors(fieldErrors(err, PRODUCT_FIELDS)),
   });
 
+  const { footer, onFocus } = useStickyFooter();
   const submit = (e: FormEvent) => {
     e.preventDefault();
     if (save.isPending) return;
@@ -108,7 +110,7 @@ function FormBody({ detail }: { detail: ProductDetail | undefined }) {
     if (!r.ok) {
       setErrors(r.errors);
       const first = Object.keys(r.errors)[0];
-      document.getElementById(`np-${first}`)?.focus();
+      requestAnimationFrame(() => document.getElementById(`np-${first}`)?.focus());
       return;
     }
     setErrors({});
@@ -121,7 +123,7 @@ function FormBody({ detail }: { detail: ProductDetail | undefined }) {
         <BackLink to={backTo} label="Отмена" />
         <h1 className="g-label">{product ? 'Изменить позицию' : 'Новая позиция'}</h1>
       </div>
-      <form className="g-form stock-form" onSubmit={submit} noValidate>
+      <form className="g-form stock-form" onFocus={onFocus} onSubmit={submit} noValidate>
         <div className="stock-form">
           <Field id="np-name" label="Название" value={f.name} maxLength={80} autoComplete="off" onChange={(e) => set('name', e.target.value)} error={errors.name} />
           <BrandField value={f.brand} onChange={(v) => set('brand', v)} error={errors.brand} />
@@ -231,7 +233,7 @@ function FormBody({ detail }: { detail: ProductDetail | undefined }) {
             {errors.form}
           </p>
         )}
-        <div className="g-form__foot">
+        <div ref={footer} className="g-form__foot">
           <button type="submit" className="g-btn g-btn--cta g-btn--block g-press" {...busyProps(save.isPending)}>
             {save.isPending ? 'Сохраняю…' : 'Сохранить позицию'}
           </button>
