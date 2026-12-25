@@ -2,7 +2,7 @@
  * garage — движение дизайн-системы «Сумерки».
  * Правила (навык emil-design-eng):
  * - анимируются только transform и opacity (исключения — смена цвета чипов,
- *   тень поднятой строки и лёгкое размытие уходящего экрана);
+ *   тень поднятой строки);
  * - переходы прерываемые: transition или WAAPI; ключевые кадры — только там,
  *   где анимация играет один раз при вставке элемента;
  * - интерфейс ≤ 300 мс (кроме жестов и таймера отмены); появление — --ease-out,
@@ -58,22 +58,18 @@
 }
 
 /* ---------- Смена раздела ---------- */
-/* Входящий экран вставляется с data-dir; уходящий получает .is-leaving и
-   кладётся поверх (position: absolute задаёт раскладка). Размытие маскирует
-   перекрёстную смену двух экранов */
+/* На время перехода оба экрана занимают одну ячейку сетки. */
 .g-view {
   transition: opacity var(--dur-route) var(--ease-out), transform var(--dur-route) var(--ease-out);
 }
 @starting-style {
-  .g-view[data-dir="forward"] { opacity: 0; transform: translateX(16px); }
-  .g-view[data-dir="back"] { opacity: 0; transform: translateX(-16px); }
+  .g-view[data-dir="forward"] { opacity: 0; transform: translateX(12px); }
+  .g-view[data-dir="back"] { opacity: 0; transform: translateX(-12px); }
 }
 .g-view.is-leaving {
   opacity: 0;
-  filter: blur(2px);
   pointer-events: none;
-  transition: opacity var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out),
-    filter var(--dur-fast) var(--ease-out);
+  transition: opacity var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
 }
 
 /* ---------- Поиск и фильтры: FLIP-список ---------- */
@@ -117,6 +113,8 @@
 /* ---------- Шторка и затемнение ---------- */
 /* Цвет затемнения задаёт раскладка, здесь только прозрачность в такт шторке */
 .g-sheet { transition: transform var(--dur-sheet) var(--ease-drawer); }
+.g-sheet__grab { transition: transform var(--dur-press) var(--ease-out); }
+.g-sheet.is-dragging .g-sheet__grab { transform: scaleX(1.25); }
 .g-scrim { transition: opacity var(--dur-sheet) var(--ease-drawer); }
 @starting-style {
   .g-sheet { transform: translateY(100%); }
@@ -239,7 +237,8 @@
   .g-brand__toggle .ti { transition: none; }
 
   .g-view { transition: opacity var(--dur-route) var(--ease-out); }
-  .g-view.is-leaving { filter: none; transition: opacity var(--dur-fast) var(--ease-out); }
+  .g-view.is-leaving { transition: opacity var(--dur-fast) var(--ease-out); }
+  .g-sheet.is-dragging .g-sheet__grab { transform: none; }
 
   .g-flip > .is-entering,
   .g-flip > .is-exiting { transform: none; }

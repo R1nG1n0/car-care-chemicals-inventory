@@ -14,7 +14,7 @@ import {
   IconStack2,
   IconX,
 } from '@tabler/icons-react';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useState, type ReactNode } from 'react';
 import { Link, NavLink, useLocation, useNavigate, type Location } from 'react-router';
 import { Sheet } from '../components/Sheet';
 import { Ico } from '../components/ui';
@@ -107,16 +107,18 @@ export function Shell() {
   const location = useLocation();
   const section = sectionOf(location.pathname);
   const [views, setViews] = useState<View[]>(() => [{ key: section, id: 0, leaving: false, location }]);
-  const [shown, setShown] = useState(section);
+  const [previous, setPrevious] = useState(location);
   const [plus, setPlus] = useState(false);
 
   // Смена раздела — во время рендера («подстройка состояния под пропсы»),
   // чтобы новый экран появился в том же кадре, что и новый адрес.
+  // Запоминаем и вложенные переходы: при уходе из карточки гаснет именно она.
+  if (previous !== location) setPrevious(location);
+  const shown = sectionOf(previous.pathname);
   if (section !== shown) {
     const dir = ORDER.indexOf(section) > ORDER.indexOf(shown) ? 'forward' : 'back';
-    setShown(section);
     setViews((vs) => {
-      const cur = vs.filter((v) => !v.leaving).map((v) => ({ ...v, leaving: true }));
+      const cur = vs.filter((v) => !v.leaving).map((v) => ({ ...v, location: previous, leaving: true }));
       const id = Math.max(...vs.map((v) => v.id)) + 1;
       return [...cur, { key: section, id, dir, leaving: false, location }];
     });
@@ -129,7 +131,7 @@ export function Shell() {
     return () => clearTimeout(t);
   }, [hasLeaving, views]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     window.scrollTo(0, 0);
   }, [section]);
 

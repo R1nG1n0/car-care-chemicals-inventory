@@ -165,7 +165,18 @@ a.g-btn { text-decoration: none; }
 }
 .app-sheet:focus { outline: none; }
 /* Ручка: зона захвата шире полоски */
-.app-sheet__grab { margin: calc(-1 * var(--sp-2)) calc(-1 * var(--sp-4)) 0; padding: var(--sp-2) 0 2px; cursor: grab; touch-action: none; }
+.app-sheet__grab {
+  display: grid; place-items: center; flex: none; min-height: var(--tap);
+  margin: calc(-1 * var(--sp-2)) calc(-1 * var(--sp-4)) 0;
+  cursor: grab; touch-action: none; user-select: none;
+}
+.app-sheet__grab .g-sheet__grab { margin: 0; pointer-events: none; }
+.app-sheet.is-dragging .app-sheet__grab { cursor: grabbing; }
+/* Под ручкой есть запас фона, когда шторку слегка тянут вверх. */
+.app-sheet::after {
+  content: ''; position: absolute; top: 100%; inset-inline: 0; height: 16px;
+  background: var(--surface); pointer-events: none;
+}
 .app-sheet__title { margin: 0 0 var(--sp-3); font: var(--fw-heavy) var(--fs-16) / var(--lh-tight) var(--font-display); }
 .app-sheet__body {
   display: grid; gap: var(--sp-3); align-content: start;

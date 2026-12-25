@@ -4,7 +4,8 @@
 // Esc и фокус относятся к верхней. Рисуется в document.body.
 import { useEffect, useId, useLayoutEffect, useRef, type PointerEvent as ReactPointerEvent, type ReactNode, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
-import { FLICK, REDUCED_MOTION, usePresence } from './hooks';
+import { startSheetDrag } from '../lib/sheetDrag';
+import { REDUCED_MOTION, usePresence } from './hooks';
 
 export type SheetProps = {
   open: boolean;
@@ -43,46 +44,50 @@ type BodyProps = Omit<SheetProps, 'open'> & { leaving: boolean };
 function SheetBody({ leaving, onClose, label, title, children, footer, className }: BodyProps) {
   const sheet = useRef<HTMLElement>(null);
   const scrim = useRef<HTMLDivElement>(null);
-  const drag = useRef<{ id: number; y: number; t: number; dy: number } | null>(null);
+  const drag = useRef<ReturnType<typeof startSheetDrag> | null>(null);
   const titleId = useId();
   const close = useModalLayer(sheet, onClose);
 
   // Уход: шторка доезжает вниз с того места, где её отпустили.
   // При уменьшенном движении гаснет на месте.
-  useEffect(() => {
-    if (!leaving) return;
+  useLayoutEffect(() => {
+    drag.current = null;
     const el = sheet.current;
     const sc = scrim.current;
     el?.classList.remove('is-dragging');
     sc?.classList.remove('is-dragging');
-    if (el && !window.matchMedia(REDUCED_MOTION).matches) el.style.transform = '';
+    if (el && (!leaving || !window.matchMedia(REDUCED_MOTION).matches)) el.style.transform = '';
     if (sc) sc.style.opacity = '';
   }, [leaving]);
 
   const onDown = (e: ReactPointerEvent<HTMLDivElement>) => {
-    if (e.button !== 0 || leaving) return;
-    drag.current = { id: e.pointerId, y: e.clientY, t: e.timeStamp, dy: 0 };
+    const el = sheet.current;
+    if (!el || e.button !== 0 || leaving || drag.current) return;
+    // Сначала считываем положение в текущем кадре, затем отключаем переход.
+    const transform = getComputedStyle(el).transform;
+    const offset = transform === 'none' ? 0 : new DOMMatrixReadOnly(transform).m42;
+    const height = el.offsetHeight;
+    drag.current = startSheetDrag(e.pointerId, e.clientY, e.timeStamp, offset, height);
     e.currentTarget.setPointerCapture(e.pointerId);
-    sheet.current?.classList.add('is-dragging');
+    el.style.transform = `translateY(${offset}px)`;
+    el.classList.add('is-dragging');
     scrim.current?.classList.add('is-dragging');
+    if (scrim.current) scrim.current.style.opacity = String(Math.max(0, 1 - Math.max(0, offset) / height));
   };
   const onMove = (e: ReactPointerEvent<HTMLDivElement>) => {
     const g = drag.current;
     const el = sheet.current;
     if (!g || e.pointerId !== g.id || !el) return;
-    g.dy = e.clientY - g.y;
-    // Вниз — за пальцем, вверх — с сильным сопротивлением
-    const y = g.dy < 0 ? g.dy * 0.2 : g.dy;
+    const y = g.move(e.clientY, e.timeStamp);
     el.style.transform = `translateY(${y}px)`;
-    if (scrim.current) scrim.current.style.opacity = String(Math.max(0, 1 - Math.max(0, y) / el.offsetHeight));
+    if (scrim.current) scrim.current.style.opacity = String(Math.max(0, 1 - Math.max(0, y) / g.height));
   };
   const onEnd = (e: ReactPointerEvent<HTMLDivElement>) => {
     const g = drag.current;
     const el = sheet.current;
     if (!g || e.pointerId !== g.id || !el) return;
     drag.current = null;
-    const v = g.dy / Math.max(1, e.timeStamp - g.t);
-    if (e.type === 'pointerup' && (g.dy > el.offsetHeight * 0.25 || (v > FLICK && g.dy > 10))) {
+    if (e.type === 'pointerup' && g.dismiss(e.timeStamp)) {
       close.current();
       return;
     }
@@ -107,7 +112,7 @@ function SheetBody({ leaving, onClose, label, title, children, footer, className
         tabIndex={-1}
         inert={leaving || undefined}
       >
-        <div className="app-sheet__grab" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onEnd} onPointerCancel={onEnd}>
+        <div className="app-sheet__grab" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onEnd} onPointerCancel={onEnd} onLostPointerCapture={onEnd}>
           <div className="g-sheet__grab" />
         </div>
         {title && (
