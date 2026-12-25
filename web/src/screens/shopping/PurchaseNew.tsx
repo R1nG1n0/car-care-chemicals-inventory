@@ -34,6 +34,7 @@ export function PurchaseNew() {
   // Назад, если пришли из приложения, иначе — в «Купить». «Отмена» — так же.
   const goBack = useGoBack('/shopping');
   const form = useRef<HTMLFormElement>(null);
+  const footer = useRef<HTMLDivElement>(null);
   const [params] = useSearchParams();
   const preset = Number(params.get('product')) || null;
   const seq = useRef(1);
@@ -104,6 +105,13 @@ export function PurchaseNew() {
       <form
         ref={form}
         className="app-stack"
+        onFocus={({ target }) => {
+          // Браузер считает строку видимой, даже когда её закрывает панель итогов.
+          const panel = footer.current;
+          if (!panel || panel.contains(target) || !target.matches(':focus-visible')) return;
+          const overlap = target.getBoundingClientRect().bottom - panel.getBoundingClientRect().top;
+          if (overlap > 0) window.scrollBy(0, overlap + 8);
+        }}
         noValidate
         onSubmit={(e) => {
           e.preventDefault();
@@ -115,7 +123,7 @@ export function PurchaseNew() {
           <h1 className="g-label">Новая покупка</h1>
         </HeadRow>
 
-        <div className="shop-two">
+        <div className="shop-two shop-purchase-meta">
           <div className={`g-field${errors.date ? ' g-field--error' : ''}`}>
             <label className="g-label" htmlFor="pn-date">
               Дата
@@ -178,7 +186,7 @@ export function PurchaseNew() {
           </p>
         )}
 
-        <div className="shop-sticky shop-foot" data-toast-anchor>
+        <div ref={footer} className="shop-sticky shop-foot" data-toast-anchor>
           <div className="shop-between">
             <span className="g-muted">
               Итого · {count} {plural(count, PACKAGES)}

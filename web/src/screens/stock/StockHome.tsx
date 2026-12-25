@@ -1,5 +1,5 @@
 // Остатки — главная (макеты «Остатки — главная», «Остатки — компьютер», состояния):
-// заголовок с плашкой «N мало», поиск по загруженному списку, фильтры-чипы, карточки.
+// заголовок со счётчиком позиций ниже минимума, поиск по списку, фильтры-чипы, карточки.
 // Свайп влево — расход, нажатие — карточка позиции. На ширине от 1024 px нажатие
 // выбирает карточку, справа панель позиции с расходом. /?consume=1 — расход с выбором
 // позиции (меню «+»), /?location=ID и /?filter=low|out — начальный фильтр.
@@ -104,7 +104,7 @@ export function StockHome() {
           <input
             className="g-input"
             type="search"
-            placeholder="Шампунь, Koch, штрихкод"
+            placeholder="Поиск по складу"
             aria-label="Поиск по остаткам"
             autoComplete="off"
             enterKeyHint="search"
@@ -122,8 +122,8 @@ export function StockHome() {
         </div>
         <div className="g-filters" role="group" aria-label="Фильтр">
           {chip('all', `Все\u00a0${counts.all}`)}
-          {chip('low', `Мало\u00a0${counts.low}`)}
-          {chip('out', 'Нет в наличии')}
+          {chip('low', `Ниже минимума\u00a0${counts.low}`)}
+          {chip('out', `Нет в наличии\u00a0${counts.out}`)}
           {places.map((l) => chip(`loc:${l.id}`, l.name))}
           {cats.map((c) => chip(`cat:${c.id}`, c.name, catClass(c.color), true))}
         </div>
@@ -167,7 +167,7 @@ export function StockHome() {
       <div className="stock-main">
         <div className="stock-between">
           <h1 className="g-title">Остатки</h1>
-          {counts.low > 0 && <span className="g-badge g-badge--danger">{counts.low}&nbsp;мало</span>}
+          {counts.low > 0 && <span className="g-badge g-badge--danger">Ниже минимума&nbsp;{counts.low}</span>}
         </div>
         {weatherReady && <WeatherBanner />}
         {body}

@@ -75,6 +75,12 @@ describe('фильтры', () => {
     expect(parseFilter('cat:x')).toBe('all');
     expect(parseFilter(null)).toBe('all');
   });
+  it('нулевой остаток при положительном минимуме входит в оба фильтра', () => {
+    const empty = [prod({ low: true, min_stock: 200, stock: stock({ total: 0 }) })];
+    expect(stockCounts(empty)).toEqual({ all: 1, low: 1, out: 1 });
+    expect(visibleProducts(empty, '', 'low')).toEqual(empty);
+    expect(visibleProducts(empty, '', 'out')).toEqual(empty);
+  });
   it('мало, нет в наличии, место, категория и поиск вместе', () => {
     expect(visibleProducts(list, '', 'low').map((p) => p.id)).toEqual([1]);
     expect(visibleProducts(list, '', 'out').map((p) => p.id)).toEqual([2]);

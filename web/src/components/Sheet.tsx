@@ -2,7 +2,7 @@
 // выезжает снизу, уходит туда же быстрее; смахивается вниз за ручку (дальше четверти
 // высоты или рывком), закрывается Esc и нажатием на фон. Шторки складываются стопкой:
 // Esc и фокус относятся к верхней. Рисуется в document.body.
-import { useEffect, useId, useRef, type PointerEvent as ReactPointerEvent, type ReactNode, type RefObject } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, type PointerEvent as ReactPointerEvent, type ReactNode, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import { FLICK, REDUCED_MOTION, usePresence } from './hooks';
 
@@ -133,7 +133,8 @@ export function useModalLayer(ref: RefObject<HTMLElement | null>, onClose: () =>
     close.current = onClose;
   }, [onClose]);
 
-  useEffect(() => {
+  // Запоминаем кнопку открытия до того, как дочерние формы переведут фокус в useEffect.
+  useLayoutEffect(() => {
     const me = Symbol('layer');
     const el = ref.current;
     let back = document.activeElement as HTMLElement | null;

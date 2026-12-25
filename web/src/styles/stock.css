@@ -29,6 +29,14 @@
 /* ---------- Главная ---------- */
 .stock-home { display: grid; gap: var(--sp-4); align-content: start; min-width: 0; }
 .stock-main { display: grid; gap: var(--sp-3); align-content: start; min-width: 0; }
+.stock-main .g-filters {
+  scrollbar-width: thin;
+  scrollbar-color: var(--text-muted) transparent;
+  scroll-padding-inline: var(--sp-4);
+  mask-image: linear-gradient(to right, transparent, black var(--sp-4), black calc(100% - var(--sp-4)), transparent);
+}
+.stock-main .g-filters::-webkit-scrollbar { display: block; height: 4px; }
+.stock-main .g-filters::-webkit-scrollbar-thumb { background: var(--text-muted); border-radius: 4px; }
 .stock-list { position: relative; display: grid; gap: var(--sp-3); align-content: start; }
 /* Уходящая карточка выпадает из потока и тает на своём месте (top/left задаёт JS) */
 .stock-list > [data-exit] { position: absolute; margin: 0; }

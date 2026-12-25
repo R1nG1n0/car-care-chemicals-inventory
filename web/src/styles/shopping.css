@@ -51,6 +51,9 @@
 .shop-pkg .g-num { min-width: 28px; text-align: center; font-size: var(--fs-20); }
 .shop-foot { display: grid; gap: var(--sp-3); }
 .shop-two { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-3); align-items: start; }
+@media (max-width: 359px) {
+  .shop-purchase-meta { grid-template-columns: minmax(0, 1fr); }
+}
 .shop-new-ref { display: flex; gap: var(--sp-2); }
 .shop-new-ref .g-input { flex: 1; min-width: 0; }
 /* Новое имя магазина или места вводится во всю ширину формы, а не в половину */

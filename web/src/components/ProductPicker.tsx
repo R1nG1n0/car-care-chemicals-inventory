@@ -33,7 +33,7 @@ export function ProductPicker({
   excludeIds,
   onCreate,
   label = 'Позиция',
-  placeholder = 'Название, бренд, штрихкод',
+  placeholder = 'Поиск позиции',
   autoFocus,
   limit = 30,
 }: ProductPickerProps) {
@@ -119,7 +119,7 @@ export function ProductPicker({
               <span className="g-row__title stock-block">{p.name}</span>
               <span className="g-row__sub stock-block">{subLine(p, refs.categories.get(p.category_id)?.name)}</span>
             </span>
-            {p.low && <span className="g-badge g-badge--danger">мало</span>}
+            {p.low && p.stock.total > 0 && <span className="g-badge g-badge--danger">мало</span>}
           </button>
         ))}
         {found.length > shown.length && <div className="g-row g-row__sub">Ещё {found.length - shown.length} — уточните поиск</div>}
