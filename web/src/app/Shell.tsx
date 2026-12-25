@@ -164,7 +164,7 @@ export function Shell() {
             </span>
             Купить
           </NavLink>
-          <button type="button" className="app-tabbar__btn" aria-label="Добавить: покупка, расход, позиция" onClick={() => setPlus(true)}>
+          <button type="button" className="app-tabbar__btn" aria-label="Добавить: покупка, расход, позиция" aria-haspopup="dialog" aria-expanded={plus} onClick={() => setPlus(true)}>
             <span className="g-tabbar__plus">
               <Ico icon={IconPlus} size={26} />
             </span>

@@ -21,7 +21,7 @@
 
 /* Смена числа: проявляется и чуть поднимается */
 .dil-num { display: inline-block; }
-.dil-num.is-swap { animation: dil-swap var(--dur-fast) var(--ease-out); }
+.dil-num[data-change] { animation: dil-swap var(--dur-fast) var(--ease-out); }
 @keyframes dil-swap {
   from { opacity: 0; transform: translateY(6px); }
 }
@@ -47,7 +47,7 @@
 .dil-from { display: grid; gap: var(--sp-1); }
 
 @media (prefers-reduced-motion: reduce) {
-  .dil-num.is-swap { animation-name: g-fade; }
+  .dil-num[data-change] { animation-name: g-fade; }
 }
 
 /* Строка шаблона: переключатель и поля одним столбцом */

@@ -124,7 +124,7 @@ body {
 
 /* Наклейка «мало!» */
 .g-sticker {
-  position: absolute; top: 48px; right: var(--sp-3); transform: rotate(8deg);
+  flex: none; margin-left: auto; align-self: center; transform: rotate(8deg);
   padding: 3px 7px; background: var(--danger); color: var(--on-danger);
   border: var(--bw) solid var(--line); border-radius: var(--r-chip);
   font: var(--fw-heavy) var(--fs-12) var(--font-display);

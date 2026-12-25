@@ -12,7 +12,13 @@
  *   без инлайновых стилей (политика безопасности приложения).
  */
 
-/* ---------- Шкала остатка ---------- */
+/* ---------- Число и шкала остатка ---------- */
+/* Списание движется вниз, пополнение и отмена списания — вверх. */
+.g-num[data-change] { animation: stock-change var(--dur-route) var(--ease-out); }
+.g-num[data-change="down"] { --stock-offset: -5px; }
+@keyframes stock-change {
+  from { opacity: 0.45; transform: translateY(var(--stock-offset, 5px)); }
+}
 /* Меняется только при изменении остатка; при открытии экрана не заполняется */
 .g-meter__fill {
   transition: transform 250ms var(--ease-out), background-color var(--dur-fast) ease;
@@ -103,7 +109,10 @@
     transform var(--dur-press) var(--ease-out);
 }
 .g-tabbar a:active .g-tabbar__ico,
-.g-tabbar a:active .g-tabbar__plus { transform: scale(0.95); }
+.app-tabbar__btn:active .g-tabbar__plus { transform: scale(0.95); }
+.app-tabbar__btn:active .g-tabbar__plus { box-shadow: none; }
+.g-tabbar__plus svg { transition: transform var(--dur-route) var(--ease-out); }
+.app-tabbar__btn[aria-expanded="true"] .g-tabbar__plus svg { transform: rotate(45deg); }
 
 /* ---------- Шторка и затемнение ---------- */
 /* Цвет затемнения задаёт раскладка, здесь только прозрачность в такт шторке */
@@ -219,6 +228,8 @@
    доводка после жеста — мгновенная. Полоска-таймер остаётся: она показывает
    время на отмену и ничего не перемещает по экрану */
 @media (prefers-reduced-motion: reduce) {
+  .g-num[data-change] { animation: none; }
+  .g-tabbar__plus svg { transition: none; }
   .g-meter__fill { transition: background-color var(--dur-fast) ease; }
   .g-stagger > * { animation-name: g-fade; }
   .g-enter { animation-name: g-fade; }
@@ -235,7 +246,7 @@
   .g-filter:active,
   .g-seg button:active,
   .g-tabbar a:active .g-tabbar__ico,
-  .g-tabbar a:active .g-tabbar__plus { transform: none; }
+  .app-tabbar__btn:active .g-tabbar__plus { transform: none; }
 
   .g-sheet { transition: opacity var(--dur-fast) var(--ease-out); }
   .g-sheet.is-leaving { transform: none; opacity: 0; transition: opacity var(--dur-fast) var(--ease-out); }

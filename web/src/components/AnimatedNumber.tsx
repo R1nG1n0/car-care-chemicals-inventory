@@ -1,16 +1,13 @@
-// Число, которое при смене значения коротко проявляется (калькулятор, строка
-// «Концентрат + вода»). Только transform и opacity; при первом показе не играет.
+// Число в калькуляторе и остатках. При первом показе анимации нет.
 import { useState } from 'react';
 import { formatQty } from '../lib/format';
 
-export function AnimatedNumber({ value }: { value: number }) {
-  const text = formatQty(value);
-  // Номер смены — ключ: новый элемент проигрывает анимацию ещё раз, а уходящий не держится
-  const [state, setState] = useState({ text, n: 0 });
-  if (state.text !== text) setState({ text, n: state.n + 1 });
+export function AnimatedNumber({ value, stock = false }: { value: number; stock?: boolean }) {
+  const [state, setState] = useState({ value, direction: '' });
+  if (!Object.is(state.value, value)) setState({ value, direction: value < state.value ? 'down' : 'up' });
   return (
-    <b key={state.n} className={`dil-num${state.n > 0 ? ' is-swap' : ''}`}>
-      {text}
+    <b key={value} className={stock ? 'g-num' : 'dil-num'} data-change={state.direction || undefined}>
+      {formatQty(value)}
     </b>
   );
 }

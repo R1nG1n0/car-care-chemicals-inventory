@@ -25,6 +25,14 @@
 /* ---------- Карточка позиции ---------- */
 .stock-card { display: block; color: inherit; text-decoration: none; }
 .stock-card .g-card__name { overflow-wrap: anywhere; }
+.stock-card__place {
+  display: inline-flex; align-items: flex-start; gap: var(--sp-1);
+  flex: none; max-width: 46%; overflow-wrap: anywhere;
+  color: var(--text-muted); font: var(--fw-semibold) var(--fs-12)/1.5 var(--font-body);
+}
+.stock-card__place svg { flex: none; margin-top: 2px; }
+.stock-card .g-card__qty, .stock-big { flex-wrap: wrap; }
+.stock-card .g-num, .stock-big .g-num { overflow-wrap: anywhere; }
 
 /* ---------- Главная ---------- */
 .stock-home { display: grid; gap: var(--sp-4); align-content: start; min-width: 0; }
@@ -37,7 +45,8 @@
 }
 .stock-main .g-filters::-webkit-scrollbar { display: block; height: 4px; }
 .stock-main .g-filters::-webkit-scrollbar-thumb { background: var(--text-muted); border-radius: 4px; }
-.stock-list { position: relative; display: grid; gap: var(--sp-3); align-content: start; }
+/* Подложка свайпа не должна растягиваться до высоты соседней карточки. */
+.stock-list { position: relative; display: grid; gap: var(--sp-3); align-content: start; align-items: start; }
 /* Уходящая карточка выпадает из потока и тает на своём месте (top/left задаёт JS) */
 .stock-list > [data-exit] { position: absolute; margin: 0; }
 .stock-filters__dot { margin-right: 6px; }
@@ -48,7 +57,8 @@
   /* Панель выбранной позиции: шире обычной ширины экрана раздела */
   .app-main:has(.stock-home--split) { max-width: 1280px; }
   .stock-home--split { grid-template-columns: minmax(0, 1fr) 340px; align-items: start; gap: var(--sp-6); }
-  .stock-list { grid-template-columns: 1fr 1fr; }
+  /* Между боковым меню и панелью расхода оставляем минимум 300 px на карточку. */
+  .stock-list { grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
   .stock-panel {
     display: grid; gap: var(--sp-3); align-content: start;
     position: sticky; top: var(--sp-6); max-height: calc(100dvh - var(--sp-10)); overflow-y: auto;

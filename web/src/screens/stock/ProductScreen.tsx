@@ -11,12 +11,13 @@ import { useToast } from '../../app/toast';
 import { useNeedsOnline, usePendingProductIds } from '../../app/useOffline';
 import { Sheet } from '../../components/Sheet';
 import { BackLink } from '../../components/BackLink';
+import { StockAmount } from '../../components/ProductCard';
 import { catClassOf, useStockRefs } from '../../components/refs';
 import { Empty, Ico, LoadError } from '../../components/ui';
 import { dilutionsOf, dilutionsText } from '../../lib/dilution';
 import { formatQty } from '../../lib/format';
 import { DO_NOT_BUY_TEXT } from '../../lib/purposes';
-import { productMeta, stickerText, unitLabel } from '../../lib/stock';
+import { productMeta, unitLabel } from '../../lib/stock';
 import { AddUnitSheet } from './AddUnitSheet';
 import { ConsumeSheet } from './ConsumeSheet';
 import { ProductAbout, ProductAnalogs } from './ProductAbout';
@@ -104,11 +105,9 @@ function ProductView({ detail, back }: { detail: ProductDetail; back: ReactNode 
             {p.name}, {formatQty(p.package_size)} {unitLabel(p.unit)}
           </h1>
           <div className="stock-big">
-            <span className="g-num">{formatQty(p.stock.total)}</span>
-            <b>{unitLabel(p.unit)}</b>
+            <StockAmount key={p.id} product={p} />
           </div>
           <div className="stock-meta">{productMeta(p)}</div>
-          {stickerText(p) && <span className="g-sticker">{stickerText(p)}</span>}
           {unsent && <span className="g-badge">не отправлено</span>}
         </div>
       </div>

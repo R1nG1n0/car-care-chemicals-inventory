@@ -4,9 +4,10 @@ import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router';
 import { inventory, type ProductSummary } from '../../api';
 import { keys } from '../../app/queries';
+import { StockAmount } from '../../components/ProductCard';
 import { catClassOf, useStockRefs } from '../../components/refs';
-import { formatMoney, formatQty } from '../../lib/format';
-import { openLine, unitLabel } from '../../lib/stock';
+import { formatMoney } from '../../lib/format';
+import { openLine } from '../../lib/stock';
 import { purchaseDay } from '../../lib/text';
 import { ConsumeForm } from './ConsumeForm';
 import { UnitRows } from './UnitRows';
@@ -26,8 +27,7 @@ export function StockPanel({ product: p }: { product: ProductSummary }) {
       </div>
       <div className="g-card__name stock-name-lg">{p.name}</div>
       <div className="stock-big stock-big--md">
-        <span className="g-num">{formatQty(p.stock.total)}</span>
-        <b>{unitLabel(p.unit)}</b>
+        <StockAmount key={p.id} product={p} />
       </div>
       <div className="g-row__sub">{openLine(p.stock, p.unit, p.package_size)}</div>
       {detail.data && detail.data.units.length > 0 && (

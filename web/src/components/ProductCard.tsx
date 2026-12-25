@@ -6,10 +6,11 @@
 // Шкала плавно меняется только при изменении остатка (motion.css). Наклейка
 // «прилепляется» (.g-sticker--new), только когда остаток пересёк минимум на глазах,
 // а не при открытии экрана; снятая наклейка гаснет (.is-leaving).
+import { IconMapPin } from '@tabler/icons-react';
 import { useState, type CSSProperties, type MouseEvent, type Ref } from 'react';
 import { Link } from 'react-router';
 import type { ProductSummary } from '../api';
-import { formatQty } from '../lib/format';
+import { AnimatedNumber } from './AnimatedNumber';
 import { locationChip, meterLevel, meterValues, openLine, qtyText, stickerText, unitLabel } from '../lib/stock';
 import { ragsLine } from '../lib/rags';
 import { usePendingProductIds } from '../app/useOffline';
@@ -41,7 +42,7 @@ export function ProductCard({ product: p, to, current, onClick, ref, className }
   const rags = ragsLine(p.rags);
   // Метка ссылки заменяет содержимое для диктора — поэтому в ней всё главное:
   // остаток, подпись вскрытой и текст наклейки («мало!», «нет»)
-  const label = [p.name, cat?.name, place, qtyText(p.stock.total, p.unit), open, sticker, p.rating ? ratingLabel(p.rating) : '', p.do_not_buy ? 'не брать больше' : '', rags?.text ?? '', unsent ? 'не отправлено' : ''].filter(Boolean).join(', ');
+  const label = [p.name, cat?.name, place, qtyText(p.stock.total, p.unit), open, p.stock.total > 0 && sticker, p.rating ? ratingLabel(p.rating) : '', p.do_not_buy ? 'не брать больше' : '', rags?.text ?? '', unsent ? 'не отправлено' : ''].filter(Boolean).join(', ');
 
   return (
     <Link
@@ -60,11 +61,15 @@ export function ProductCard({ product: p, to, current, onClick, ref, className }
             <ProductThumb id={p.id} updatedAt={p.photo_updated_at} />
             <span className="g-card__name">{p.name}</span>
           </span>
-          {place && <span className="g-chip">{place}</span>}
+          {place && (
+            <span className="stock-card__place">
+              <IconMapPin size={14} aria-hidden="true" />
+              {place}
+            </span>
+          )}
         </div>
         <div className="g-card__qty">
-          <span className="g-num">{formatQty(p.stock.total)}</span>
-          <b>{unitLabel(p.unit)}</b>
+          <StockAmount key={p.id} product={p} />
         </div>
         <Meter level={meterLevel(p.stock)} low={p.low} now={meter.now} max={meter.max} />
         <div className="g-card__open">{open}</div>
@@ -77,8 +82,18 @@ export function ProductCard({ product: p, to, current, onClick, ref, className }
           </div>
         )}
       </div>
-      <Sticker text={sticker} />
     </Link>
+  );
+}
+
+/** Наклейка следует за строкой остатка даже при многострочном названии. */
+export function StockAmount({ product }: { product: ProductSummary }) {
+  return (
+    <>
+      <AnimatedNumber stock value={product.stock.total} />
+      <b>{unitLabel(product.unit)}</b>
+      <Sticker text={stickerText(product)} />
+    </>
   );
 }
 
